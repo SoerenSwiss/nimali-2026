@@ -563,10 +563,10 @@ function gate(){
  const openMenu=()=>{
   const o=document.createElement('div');o.id='stnm';
   o.style.cssText='position:fixed;inset:0;z-index:6000;background:rgba(10,15,20,.92);color:#fff;overflow-y:auto;padding:16px';
-  o.innerHTML=`<h2 style="margin:0 0 10px">Stationen</h2><p style="color:#bbb;margin:0 0 14px;font-size:14px">Zum Nochmal-Angucken. Der normale Spielstand bleibt erhalten.</p><div id="stnl" style="display:flex;flex-direction:column;gap:8px"></div><button class="btn" id="stnc" style="margin-top:16px">Schließen</button>`;
+  o.innerHTML=`<h2 style="margin:0 0 10px">Stationen</h2><p style="color:#bbb;margin:0 0 14px;font-size:14px">Zum Nochmal-Angucken. Der normale Spielstand bleibt erhalten.</p><div id="stnl" style="display:flex;flex-direction:column;gap:8px"></div><button class="btn go" id="stnc" style="margin-top:16px">Schließen</button>`;
   document.body.appendChild(o);
   const list=o.querySelector('#stnl');
-  JUMP.forEach(([label,run])=>{const b=document.createElement('button');b.className='btn';b.style.textAlign='left';b.textContent=label;
+  JUMP.forEach(([label,run])=>{const b=document.createElement('button');b.className='btn';b.style.cssText='text-align:left;color:var(--ink);background:var(--card)';b.textContent=label;
    b.onclick=()=>{o.remove();run()};list.appendChild(b)});
   o.querySelector('#stnc').onclick=()=>o.remove()};
  let taps=0,t0=0;
