@@ -49,6 +49,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hint{color:var(--mut);font-size:15px}
 </style>
 <main id="app"><h1>Tansania-Schnitzeljagd</h1><p>Lädt …</p></main>
+<div id="hs" style="position:fixed;left:0;top:0;width:46px;height:46px;z-index:4000;background:transparent"></div>
 <style>
 .num{font-size:64px;font-weight:700;text-align:center;color:var(--acc);line-height:1;margin:14px 0 4px}
 input[type=range]{width:100%;accent-color:var(--acc);height:40px}
@@ -286,7 +287,7 @@ dalla(){side('Dalla-Dalla','Dalla-Dalla Dachgepäck','dalla',`<p>Wir Bonzen sind
   if(!perfect)S.miss+=0;st.push(nb);cur={x:cur.dir>0?0:W-nb.w,w:nb.w,dir:cur.dir};$('#n').textContent=(st.length-1)+' / 8';
   $('#msg').textContent=perfect?'Perfekt gestapelt. Selbst der Fahrer ist beeindruckt.':(MS[st.length-2]||'');
   if(st.length>8)win()};
- const win=()=>{$('#b').remove();$('#msg').textContent='Das Dach hält. Der Fahrer gibt Gas. Alle schreien. Normal.';fin('dalla','Gut gestapelt. Wir sind damit offiziell Teil des Verkehrs. „Dalla“ kommt übrigens vermutlich von „Dollar“, weil die Fahrt früher ungefähr so viel kostete. Ein anderes, typisches urbanes Transportmittel ist das hier: „Bajaji“ – benannt nach der indischen Marke Bajaj, die die meisten davon baut.',null,'dalla_verkehr_foto')};
+ const win=()=>{$('#b')?.remove();cv.onpointerdown=null;$('#msg').textContent='Das Dach hält. Der Fahrer gibt Gas. Alle schreien. Normal.';setTimeout(()=>{fin('dalla','Gut gestapelt. Wir sind damit offiziell Teil des Verkehrs. „Dalla“ kommt übrigens vermutlich von „Dollar“, weil die Fahrt früher ungefähr so viel kostete. Ein anderes, typisches urbanes Transportmittel ist das hier: „Bajaji“ – benannt nach der indischen Marke Bajaj, die die meisten davon baut.',null,'dalla_verkehr_foto')},260)};
  $('#b').onpointerdown=e=>{e.preventDefault();drop()};cv.onpointerdown=e=>{e.preventDefault();drop()};requestAnimationFrame(loop)},
 feuer(){side('Survival','Die Massai brauchen uns','feuer',`<p>Den ganzen Tag unten im Krater alle Tiere gesehen. Wahnsinn! Abends dann diese Privatvorführung.</p><p>Zwei Hölzer, kein Feuerzeug. <b>Reib schnell mit dem Finger hin und her, bis es brennt.</b></p><div style="height:26px;border-radius:13px;background:var(--line);overflow:hidden"><div id="bar" style="height:100%;width:0;background:linear-gradient(90deg,#e39a2d,#c2531b)"></div></div><div class="num" id="e">🪵</div><button class="btn go" id="b" style="padding:26px;touch-action:none;user-select:none">REIBEN</button>`);
  let v=0,t=setInterval(()=>{if(!$('#bar'))return clearInterval(t);v=Math.max(0,v-0.9);up()},100);
@@ -531,5 +532,46 @@ function gate(){
  $('#pwOk').onclick=tryGo;
  $('#pwIn').onkeydown=e=>{if(e.key==='Enter')tryGo()};
  setTimeout(()=>$('#pwIn')?.focus(),50)}
+(function(){
+ const JUMP=[
+  ['Station 1 · Moshi',()=>screens[1]()],
+  ['Geografie · Wo war das noch gleich?',()=>X.karte()],
+  ['Verkostung · Das beste Bier Tansanias',()=>X.bier()],
+  ['Station 2 · Arusha',()=>screens[2]()],
+  ['Dalla-Dalla · Dachgepäck',()=>X.dalla()],
+  ['Station 3 · Tarangire',()=>screens[3]()],
+  ['Station 4, Teil 1 · Gepard bei Nacht',()=>cheetah()],
+  ['Station 4, Teil 2 · Ballonfahrt',()=>screens[4]()],
+  ['Zwischenstopp · Unser Transportmittel',()=>X.toyota()],
+  ['Heiligsprechung · Der Land Cruiser',()=>X.toyota2()],
+  ['Toyota · Verhaltensforschung (Oma Biti)',()=>X.bitimodus()],
+  ['Toyota · Umfrage',()=>X.jeep()],
+  ['Übergang · Auf nach Serengeti',()=>X.tsetse()],
+  ['Ankunft · Nimali Lodge',()=>X.ankunft()],
+  ['Station 5 · Ngorongoro',()=>screens[5]()],
+  ['Survival · Die Massai brauchen uns',()=>X.feuer()],
+  ['Weiterreise · Matthias auf Tour',()=>X.motorrad()],
+  ['Station 6 · Sansibar',()=>screens[6]()],
+  ['Side Quest · Nr. 6 der Big Five',()=>X.anwar_reveal()],
+  ['Sprachprüfung · Swahili',()=>X.swahili()],
+  ['Anwar-Kunde · Fakten zum Guide',()=>X.kenner()],
+  ['Anwar-Quiz',()=>screens[7]()],
+  ['Ahnenforschung · Wer bin ich?',()=>X.sippe()],
+  ['Letztes Rätsel',()=>screens[8]()],
+  ['Finale',()=>screens[9]()]
+ ];
+ const openMenu=()=>{
+  const o=document.createElement('div');o.id='stnm';
+  o.style.cssText='position:fixed;inset:0;z-index:6000;background:rgba(10,15,20,.92);color:#fff;overflow-y:auto;padding:16px';
+  o.innerHTML=`<h2 style="margin:0 0 10px">Stationen</h2><p style="color:#bbb;margin:0 0 14px;font-size:14px">Zum Nochmal-Angucken. Der normale Spielstand bleibt erhalten.</p><div id="stnl" style="display:flex;flex-direction:column;gap:8px"></div><button class="btn" id="stnc" style="margin-top:16px">Schließen</button>`;
+  document.body.appendChild(o);
+  const list=o.querySelector('#stnl');
+  JUMP.forEach(([label,run])=>{const b=document.createElement('button');b.className='btn';b.style.textAlign='left';b.textContent=label;
+   b.onclick=()=>{o.remove();run()};list.appendChild(b)});
+  o.querySelector('#stnc').onclick=()=>o.remove()};
+ let taps=0,t0=0;
+ const hs=document.getElementById('hs');
+ hs.addEventListener('pointerdown',()=>{const now=Date.now();if(now-t0>900)taps=0;t0=now;taps++;if(taps>=5){taps=0;openMenu()}});
+})();
 gate();
 </script></body></html>
