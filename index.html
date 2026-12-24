@@ -526,16 +526,21 @@ function gate(){
  app.innerHTML=`<div style="min-height:70vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px">
   <h1 style="margin:0">Tansania-Schnitzeljagd</h1>
   <p style="color:var(--mut);margin:0">Nur für die Familie. Passwort bitte:</p>
-  <input id="pwIn" type="password" inputmode="text" autocomplete="off" style="font:17px inherit;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-align:center;width:min(100%,280px)">
+  <div style="position:relative;width:min(100%,280px)">
+   <input id="pwIn" type="password" inputmode="text" autocomplete="off" style="font:17px inherit;padding:14px 46px 14px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-align:center;width:100%">
+   <button type="button" id="pwEye" aria-label="Passwort anzeigen" style="position:absolute;right:4px;top:4px;bottom:4px;width:38px;border:0;background:transparent;color:var(--mut);font-size:19px;cursor:pointer">👁️</button>
+  </div>
   <button class="btn go" id="pwOk" style="max-width:280px">Los geht's →</button>
   <p class="hint" id="pwErr" style="min-height:20px"></p>
  </div>`;
  const tryGo=()=>{const v=$('#pwIn').value.trim();if(v===PW){try{localStorage.setItem(PWKEY,'1')}catch(e){}window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data)}else{$('#pwErr').textContent='Falsches Passwort.'}};
  $('#pwOk').onclick=tryGo;
  $('#pwIn').onkeydown=e=>{if(e.key==='Enter')tryGo()};
+ $('#pwEye').onclick=()=>{const vis=$('#pwIn').type==='text';$('#pwIn').type=vis?'password':'text';$('#pwEye').textContent=vis?'👁️':'🙈';$('#pwIn').focus()};
  setTimeout(()=>$('#pwIn')?.focus(),50)}
 (function(){
  const JUMP=[
+  ['🎄 Startbildschirm (Tannenbaum)',()=>intro()],
   ['Station 1 · Moshi',()=>screens[1]()],
   ['Geografie · Wo war das noch gleich?',()=>X.karte()],
   ['Verkostung · Das beste Bier Tansanias',()=>X.bier()],
