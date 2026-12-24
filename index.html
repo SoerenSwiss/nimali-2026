@@ -539,8 +539,26 @@ function gate(){
  $('#pwEye').onclick=()=>{const vis=$('#pwIn').type==='text';$('#pwIn').type=vis?'password':'text';$('#pwEye').textContent=vis?'👁️':'🙈';$('#pwIn').focus()};
  setTimeout(()=>$('#pwIn')?.focus(),50)}
 (function(){
+ const REAL_SHOW=show;
+ let PREVIEW=null;
+ const barRemove=()=>{const b=document.getElementById('pvbar');if(b)b.remove()};
+ const barShow=()=>{if(document.getElementById('pvbar'))return;const bar=document.createElement('div');bar.id='pvbar';
+  bar.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:5500;background:#000;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;font-size:13px';
+  bar.innerHTML='<span>👀 Vorschau – dein Spielstand bleibt unverändert</span><button class="btn" style="width:auto;margin:0;padding:8px 14px;white-space:nowrap" id="pvx">Vorschau beenden ✕</button>';
+  document.body.appendChild(bar);bar.querySelector('#pvx').onclick=endPreview};
+ function endPreview(){if(PREVIEW){S=PREVIEW.snap}PREVIEW=null;barRemove();REAL_SHOW()}
+ show=function(){
+  if(PREVIEW){
+   if(PREVIEW.mode==='single'){endPreview();return}
+   try{REAL_SHOW()}finally{try{localStorage.setItem(LSKEY,JSON.stringify(PREVIEW.snap))}catch(e){}}
+   return;
+  }
+  REAL_SHOW();
+ };
+ const startSingle=fn=>{PREVIEW={mode:'single',snap:JSON.parse(JSON.stringify(S))};barShow();fn()};
+ const startFullReplay=()=>{PREVIEW={mode:'full',snap:JSON.parse(JSON.stringify(S))};S={i:0,name:'',miss:0,t0:0,t1:0};barShow();intro();show()};
  const JUMP=[
-  ['🎄 Startbildschirm (Tannenbaum)',()=>intro()],
+  ['🎄 Startbildschirm · Spiel von vorne ansehen',startFullReplay],
   ['Station 1 · Moshi',()=>screens[1]()],
   ['Geografie · Wo war das noch gleich?',()=>X.karte()],
   ['Verkostung · Das beste Bier Tansanias',()=>X.bier()],
@@ -573,8 +591,8 @@ function gate(){
   o.innerHTML=`<h2 style="margin:0 0 10px">Stationen</h2><p style="color:#bbb;margin:0 0 14px;font-size:14px">Zum Nochmal-Angucken. Der normale Spielstand bleibt erhalten.</p><div id="stnl" style="display:flex;flex-direction:column;gap:8px"></div><button class="btn go" id="stnc" style="margin-top:16px">Schließen</button>`;
   document.body.appendChild(o);
   const list=o.querySelector('#stnl');
-  JUMP.forEach(([label,run])=>{const b=document.createElement('button');b.className='btn';b.style.cssText='text-align:left;color:var(--ink);background:var(--card)';b.textContent=label;
-   b.onclick=()=>{o.remove();run()};list.appendChild(b)});
+  JUMP.forEach(([label,run],i)=>{const b=document.createElement('button');b.className='btn';b.style.cssText='text-align:left;color:var(--ink);background:var(--card)';b.textContent=label;
+   b.onclick=()=>{o.remove();if(i===0)run();else startSingle(run)};list.appendChild(b)});
   o.querySelector('#stnc').onclick=()=>o.remove()};
  let taps=0,t0=0;
  const hs=document.getElementById('hs');
